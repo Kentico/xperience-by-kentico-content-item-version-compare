@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Product>Xperience by Kentico: Repo Template</Product>
+    <Product>Xperience by Kentico Labs: Content Item Version Compare</Product>
     <Title>$(Product)</Title>
-    <Description>---Package description---</Description>
+    <Description>Compares two versions of a content item side by side in the Xperience administration, with the changes highlighted in place.</Description>
   </PropertyGroup>
 
   <ItemGroup>
