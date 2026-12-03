@@ -1,15 +1,17 @@
 import { test } from "@playwright/test";
-import { CustomTemplatePage } from "../admin/customTemplatePage";
+import { AdminShellPage } from "../admin/adminShellPage";
 import { capture } from "../shared/screenshot";
 
-// README screenshots of this repository's administration UI, starting signed in. Replace with the
-// library's own pages; drive them through the page objects the tests use.
-test("custom UI page template", async ({ page }) => {
-  const customTemplate = new CustomTemplatePage(page);
+// README screenshots of this repository's administration UI, starting signed in.
+//
+// The comparison itself opens from a content item that has at least two stored versions, which
+// this sample site does not create, so there is nothing to drive here yet. Add a page object for
+// the comparison and capture it once the sample seeds versioned content.
+test("administration shell", async ({ page }) => {
+  const shell = new AdminShellPage(page);
 
-  await customTemplate.goto();
-  await customTemplate.clickGetServerTime();
-  await customTemplate.expectServerTimeLabel();
+  await shell.goto();
+  await shell.expectSignedIn();
 
-  await capture(page, "admin-custom-template", { cropHeight: 400 });
+  await capture(page, "admin-shell", { cropHeight: 400 });
 });
