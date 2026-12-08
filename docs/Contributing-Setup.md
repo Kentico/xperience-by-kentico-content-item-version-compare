@@ -20,6 +20,10 @@ The exact .NET SDK version in `global.json`
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
 - See `engines` in `src/Kentico.Xperience.Labs.ContentItemVersionCompare.Admin/Client/package.json` for specific version requirements
 
+### Aspire CLI
+
+- [Aspire CLI](https://aspire.dev/get-started/install-cli/): runs the sample site with its dev servers ([Run with Aspire](#run-with-aspire)) and the `aspire` MCP server AI agents use. Without it, run `dotnet run --project examples/DancingGoat`.
+
 ### GitHub CLI
 
 - [GitHub CLI](https://cli.github.com/), authenticated with access to the repository; used by repository checks and the `create-pull-request` and `update-template` skills
@@ -167,6 +171,15 @@ dotnet run -- --kxp-codegen --type Classes --include "KenticoLabsContentItemVers
 
 DancingGoat's content types, forms, and any object types it adds for itself are generated without development mode, into DancingGoat (see `examples/DancingGoat/AGENTS.md`), never into `src/`. Development mode does not change which content types or forms are generated. Object types for DancingGoat alone go in a module whose code name does not start with `CMS` (for example `DancingGoat.<Feature>`).
 
+## Configuration
+
+The library takes its options in code (`AddContentItemVersionCompare(configure)`, `VersionComparisonOptions`) and reads nothing from `appsettings.json` today. If it later reads settings from the site's `appsettings.json`, use one root section, bound to an options class:
+
+- Root key: `KenticoLabsContentItemVersionCompare` (Kentico Labs: `KenticoLabs<ExtensionName>`)
+- Put every setting of the library under it; add no other root keys.
+- Keep the key once released: sites that installed the library depend on it.
+- List the settings in `docs/Usage-Guide.md`.
+
 ## Development Workflow
 
 1. Create a new branch with one of the following prefixes
@@ -196,7 +209,7 @@ DancingGoat's content types, forms, and any object types it adds for itself are 
 
 ## Merging pull requests
 
-For Kentico and Labs projects, use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it. Community projects do not use the merge queue; the ruleset requires the CI checks before a pull request can be merged.
+Use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it.
 
 ## Repository settings
 
@@ -207,10 +220,8 @@ Set once by a repository admin. Required for repositories in the Kentico organiz
 - no outside collaborators added directly; access goes through teams
 - **Settings** → **General** → **Automatically delete head branches**: on
 - rulesets for `main`, imported from `.github/rulesets` (**Settings** → **Rules** → **Rulesets** → **New ruleset** → **Import a ruleset**):
-  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Repository admins can bypass according to the policy below.
-  - Kentico integrations: `protect-main.json` requires Code Owner approval, approval of the latest push, resolved review threads, and Copilot code review. `merge-queue.json` requires **Build and Test** and **E2E Tests** (branches need not be up to date) and the squash-only merge queue. Admin bypass is pull-request-only.
-  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue. Admins can bypass all rules.
-  - Community: `protect-main.json` has no review or Copilot requirements, permits merge, squash, or rebase, and requires the same CI checks without a merge queue. Admins can bypass all rules.
+  - All project types: `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Every change to `main` goes through a pull request. Repository admins can bypass the pull-request requirements and checks only when merging a pull request; nobody can push or force push to `main` directly.
+  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the same CI checks and squash-only queue.
 - **Settings** → **Advanced Security**:
   - **Dependency graph**: on, with manifests found (**Insights** → **Dependency graph**)
   - **Dependabot alerts**: on, with the rule that dismisses low-impact alerts for development dependencies (**Dependabot auto-triage rules**)
